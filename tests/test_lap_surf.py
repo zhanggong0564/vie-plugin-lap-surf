@@ -73,3 +73,22 @@ def test_business_post_process_empty(api):
     api.business_post_process(ctx)
     assert ctx.result.status is False
     assert len(ctx.result.detailList) == 1
+
+
+def test_to_dict_without_lap_joint_does_not_crash():
+    # ROI 未匹配到搭接面（lap_joint=None）时 to_dict 不应 AttributeError
+    roi = ROI(_bb(0, 0, 1000, 1000, 0))
+    result = roi.to_dict()
+    # bb 明细 + 搭接面空占位（无搭接面螺母循环）
+    assert len(result) == 2
+    assert result[1]["coordinate"] == []
+
+
+def test_business_post_process_roi_without_lap_joint(api):
+    # 检测到 ROI 但无搭接面：整体无效且不崩
+    ctx = InferenceContext(image=np.zeros(SHAPE, np.uint8), h=1000, w=1000)
+    ctx.raw_result = DetectResult(
+        boxes=[[0, 0, 1000, 1000]], scores=[0.9], class_ids=[0], class_names=["roi"],
+    )
+    api.business_post_process(ctx)
+    assert ctx.result.status is False
