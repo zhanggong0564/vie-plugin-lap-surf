@@ -116,7 +116,7 @@ class ROI:
                     "accuracy": 0,
                 }
             )
-        for i, nut in enumerate(self.lap_joint.nuts):
+        for i, nut in enumerate(self.lap_joint.nuts if self.lap_joint else []):
             result.append(
                 {
                     "coordinate": [
