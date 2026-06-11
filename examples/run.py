@@ -3,7 +3,7 @@
 运行（从仓库根目录）：
     python plugins/vie-plugin-lap-surf/examples/run.py <图片路径>
 
-前置：已 `pip install -e plugins/vie-plugin-lap-surf`；权重 ./weights/LapJointSurfRec_v2.onnx 就位。
+前置：已 `pip install -e plugins/vie-plugin-lap-surf`；权重 ./weights/lap_surf/rec_yolo_v2.onnx 就位。
 """
 import os
 import sys
