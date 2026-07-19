@@ -1,9 +1,23 @@
-"""搭接面检测器：YOLO det（4 类：roi/螺丝/螺母/搭接面），适配无状态 YoloOnnxInfer。"""
+"""搭接面检测器：YOLO det（4 类：roi/螺丝/螺母/搭接面）。"""
 
-from services.yolo import YoloOnnxInfer
+from services.inference import InferenceRunner
+from services.yolo import YoloInfer
 
 
-class LapSurfDetONNX(YoloOnnxInfer):
-    def __init__(self, model_path, nc, confThreshold=0.5, nmsThreshold=0.5, task="det"):
-        super().__init__(model_path, nc, confThreshold, nmsThreshold, task)
+class LapSurfDetONNX(YoloInfer):
+    def __init__(
+        self,
+        runner: InferenceRunner,
+        nc,
+        confThreshold=0.5,
+        nmsThreshold=0.5,
+        task="det",
+    ):
+        super().__init__(
+            nc=nc,
+            runner=runner,
+            confThreshold=confThreshold,
+            nmsThreshold=nmsThreshold,
+            task=task,
+        )
         self.id2name = {0: "roi", 1: "螺丝", 2: "螺母", 3: "搭接面"}
