@@ -40,7 +40,10 @@ def test_roi_invalid_when_nuts_insufficient():
 
 @pytest.fixture
 def api():
-    with patch("vie_plugin_lap_surf.business_logic.LapSurfDetONNX"):
+    with (
+        patch("vie_plugin_lap_surf.business_logic.create_inference_runner"),
+        patch("vie_plugin_lap_surf.business_logic.LapSurfDetONNX"),
+    ):
         from vie_plugin_lap_surf.business_logic import LapSurfJudgeApi
         yield LapSurfJudgeApi(MagicMock())
 
