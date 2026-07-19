@@ -1,11 +1,11 @@
-"""entry_point 模块：导入 business_logic 触发工厂注册，并暴露 lap_surf_router。"""
+"""Entry point: register the scene and expose ``lap_surf_router``."""
 
 import numpy as np
 
 from routers.base_router import BaseRouter
 from schemas import EmptyRequest
 from schemas.data_base import InputParamsBusiness
-from . import business_logic  # noqa: F401  导入即触发 @detection_factory.register("lap_surf")
+from . import business_logic  # noqa: F401  触发 ScenarioRegistry 注册
 
 
 class LapSurfRouter(BaseRouter):
