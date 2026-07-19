@@ -1,12 +1,16 @@
 """搭接面检测业务逻辑：检测框按类别归集 → 几何匹配 → MoMResult，收敛到模板方法。
 
-迁移要点：旧 business_logic_post_process(outputs, product_type) 依赖 self.detector.image_src_shape
-（旧有状态 YoloOnnxInfer 字段）；新无状态框架改用 ctx.image.shape。坐标输出像素值，归一化交
-基类 normalize_hook（与 dc_fuse 一致）。本场景无型号，路由用 EmptyRequest。
+场景从 ctx.image.shape 读取原图尺寸，不在检测器上保存每请求状态。坐标输出像素值，
+归一化交基类 normalize_hook（与 dc_fuse 一致）。本场景无型号，路由用 EmptyRequest。
 """
 
-from services.api import detection_factory
 from services.base import BusinessLogicBase
+from services.inference import (
+    OnnxRuntimeOptions,
+    RunnerSpec,
+    create_inference_runner,
+)
+from services.scenario_registry import scenario_registry
 from schemas.data_base import DetectionItem, MoMResult
 from schemas.exceptions import ModelInferenceError
 from schemas.inference_context import InferenceContext
@@ -15,16 +19,36 @@ from .lap_surf_core import BoundingBox, ROI, LapJoint, match_all_targets
 from .lap_surf_det import LapSurfDetONNX
 
 
-@detection_factory.register("lap_surf")
+@scenario_registry.register("lap_surf")
 class LapSurfJudgeApi(BusinessLogicBase):
     def _initialize_model(self, settings):
         from .config import LapSurfConfig
         cfg = LapSurfConfig()
+        runner = None
         try:
-            self.detector = LapSurfDetONNX(cfg.model_path, nc=4, confThreshold=cfg.confThreshold)
+            runner = create_inference_runner(
+                RunnerSpec(scenario="lap_surf", onnx_path=cfg.model_path),
+                OnnxRuntimeOptions.from_settings(settings),
+            )
+            self.detector = LapSurfDetONNX(
+                runner,
+                nc=4,
+                confThreshold=cfg.confThreshold,
+            )
         except Exception as e:
+            if runner is not None:
+                try:
+                    runner.close()
+                except Exception as close_error:
+                    vision_logger.warning(
+                        f"lap_surf 初始化回滚清理失败: {close_error}"
+                    )
             vision_logger.error(f"加载模型失败: {e}")
-            raise ModelInferenceError("lap_surf 模型加载失败", scenario="lap_surf", original_error=e)
+            raise ModelInferenceError(
+                "lap_surf 模型加载失败",
+                scenario="lap_surf",
+                original_error=e,
+            ) from e
 
     def business_post_process(self, ctx: InferenceContext) -> None:
         outputs = ctx.raw_result  # DetectResult
