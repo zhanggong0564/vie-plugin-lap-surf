@@ -74,91 +74,33 @@ class ROI:
         )
 
     def to_dict(self):
-        result = []
-        if self.bb:
-            result.append(
-                {
-                    "coordinate": [self.bb.x1, self.bb.y1, self.bb.x2, self.bb.y2],
-                    "status": self.is_valid,
-                    "scene": self.label2name[self.bb.label],
-                    "accuracy": self.bb.conf,
-                }
+        result = [self._detail(self.bb, self.is_valid)]
+        result.append(
+            self._detail(
+                self.lap_joint,
+                self.lap_joint.is_match if self.lap_joint else False,
             )
-        else:
-            result.append(
-                {
-                    "coordinate": [],
-                    "status": False,
-                    "scene": "",
-                    "accuracy": 0,
-                }
-            )
-        if self.lap_joint:
-            result.append(
-                {
-                    "coordinate": [
-                        self.lap_joint.x1,
-                        self.lap_joint.y1,
-                        self.lap_joint.x2,
-                        self.lap_joint.y2,
-                    ],
-                    "status": self.lap_joint.is_match,
-                    "scene": self.label2name[self.lap_joint.label],
-                    "accuracy": self.lap_joint.conf,
-                }
-            )
-        else:
-            result.append(
-                {
-                    "coordinate": [],
-                    "status": False,
-                    "scene": "",
-                    "accuracy": 0,
-                }
-            )
-        for i, nut in enumerate(self.lap_joint.nuts if self.lap_joint else []):
-            result.append(
-                {
-                    "coordinate": [
-                        nut.x1,
-                        nut.y1,
-                        nut.x2,
-                        nut.y2,
-                    ],
-                    "status": nut.is_match,
-                    "scene": self.label2name[nut.label],
-                    "accuracy": nut.conf,
-                }
-            )
-        for _, screw in enumerate(self.screws):
-            result.append(
-                {
-                    "coordinate": [
-                        screw.x1,
-                        screw.y1,
-                        screw.x2,
-                        screw.y2,
-                    ],
-                    "status": True,
-                    "scene": self.label2name[screw.label],
-                    "accuracy": screw.conf,
-                }
-            )
-        for _, nut in enumerate(self.nuts):
-            result.append(
-                {
-                    "coordinate": [
-                        nut.x1,
-                        nut.y1,
-                        nut.x2,
-                        nut.y2,
-                    ],
-                    "status": True,
-                    "scene": self.label2name[nut.label],
-                    "accuracy": nut.conf,
-                }
-            )
+        )
+        for nut in self.lap_joint.nuts if self.lap_joint else []:
+            result.append(self._detail(nut, nut.is_match))
+        result.extend(self._detail(screw, True) for screw in self.screws)
+        result.extend(self._detail(nut, True) for nut in self.nuts)
         return result
+
+    def _detail(self, target, status):
+        if target is None:
+            return {
+                "coordinate": [],
+                "status": False,
+                "scene": "",
+                "accuracy": 0,
+            }
+        return {
+            "coordinate": [target.x1, target.y1, target.x2, target.y2],
+            "status": status,
+            "scene": self.label2name[target.label],
+            "accuracy": target.conf,
+        }
 
 
 def match_all_targets(
@@ -181,8 +123,7 @@ def match_all_targets(
                 nut.is_match = True
                 lap_nuts.append(nut)
         # 绑定螺母到搭接面,
-        for nut in lap_nuts:
-            lap.nuts.append(nut)
+        lap.nuts.extend(lap_nuts)
 
         # 找到包含搭接面中心的ROI（唯一）
         for roi in rois:
