@@ -3,12 +3,17 @@
 import numpy as np
 
 from routers.base_router import BaseRouter
+from schemas.inspection import InspectionVerdict
+from .response_docs import RESPONSE_EXAMPLES, RESPONSE_NOTES
 from schemas import EmptyRequest
 from schemas.data_base import InputParamsBusiness
 from . import business_logic  # noqa: F401  触发 ScenarioRegistry 注册
 
 
 class LapSurfRouter(BaseRouter):
+    response_document_verdicts = (InspectionVerdict.PASS, InspectionVerdict.FAIL)
+    response_document_notes = RESPONSE_NOTES
+    response_document_examples = RESPONSE_EXAMPLES
     request_document_model = EmptyRequest
     request_document_example = {}
     request_document_notes = "本场景仅根据图片检测，不需要产品或型号参数；仍须提交 json_data={}。"
