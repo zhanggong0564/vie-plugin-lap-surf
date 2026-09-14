@@ -9,6 +9,10 @@ from . import business_logic  # noqa: F401  触发 ScenarioRegistry 注册
 
 
 class LapSurfRouter(BaseRouter):
+    request_document_model = EmptyRequest
+    request_document_example = {}
+    request_document_notes = "本场景仅根据图片检测，不需要产品或型号参数；仍须提交 json_data={}。"
+
     def __init__(self, router_name, api_path, summary, description, detector_type, tag=None):
         super().__init__(router_name, api_path, summary, description, detector_type, tag=tag)
 
