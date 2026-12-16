@@ -11,6 +11,9 @@ requires-python = ">=3.10"
 # 框架的 services/schemas/routers 由仓库根目录在 sys.path 上提供。
 dependencies = ["vie-framework"]
 
+[project.entry-points."vie.weights"]
+lap_surf = "vie_plugin_lap_surf.config:get_weight_paths"
+
 [project.entry-points."vie.plugins"]
 lap_surf = "vie_plugin_lap_surf.plugin"
 
