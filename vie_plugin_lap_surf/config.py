@@ -21,3 +21,11 @@ class LapSurfConfig(SceneSettings):
         """Compatibility alias for the legacy scene configuration."""
 
         return self.conf_threshold
+
+
+def get_weight_paths() -> list[str]:
+    """列出当前场景部署需要的模型及元数据文件。"""
+    settings = LapSurfConfig()
+    return [
+        settings.model_path,
+    ]
