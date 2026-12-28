@@ -5,6 +5,12 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
+### 变更
+
+- 按 2.0 本地 ORT 分层架构重构插件为 `config` / `rules` / `service` / `plugin`：`LapSurfService` 直接使用框架 `YoloDetector` 并通过 `ScenarioBase.load_runners` 托管生命周期；将 `lap_surf_core.py` 中重复的 `BoundingBox`/`LapJoint`/`ROI` 及跨 ROI 归属循环收敛为纯领域模块 `rules.py`，移除旧 `business_logic.py`、`lap_surf_det.py`、`lap_surf_core.py` 与遗留 `confThreshold` 别名，框架依赖升级至 `vie-framework>=2.4.0`。
+- 修复 editable 安装触发 Cython 编译问题，并为 Pydantic 配置方法补充 Cython `ignored_types` 兼容与契约测试。
 - 通过 vie.weights 入口从场景配置提供部署所需的模型和元数据清单。
 
 ## [0.1.2] - 2026-09-14（Git tag: `v0.1.2`）
