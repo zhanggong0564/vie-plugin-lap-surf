@@ -4,22 +4,30 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from schemas.data_base import DetectResult
-from vie_plugin_lap_surf.business_logic import LapSurfJudgeApi
+from services.base import Detection, DetectionResult, xyxy_region
 from vie_plugin_lap_surf.response_docs import RESPONSE_EXAMPLES
+from vie_plugin_lap_surf.rules import CLASS_NAMES
+from vie_plugin_lap_surf.service import LapSurfService
 
 
 @pytest.mark.parametrize("name", list(RESPONSE_EXAMPLES))
 def test_documented_response_matches_business_postprocess(name):
     expected = RESPONSE_EXAMPLES[name]["result"]
-    detections = [item for item in expected["detailList"] if item["coordinate"]]
-    boxes = [[round(item["coordinate"][i] * 1000) for i in (0, 1, 4, 5)] for item in detections]
-    raw = DetectResult(boxes=boxes, scores=[item["accuracy"] for item in detections],
-                       class_names=[item["scene"] for item in detections])
-    labels = {"roi": 0, "螺丝": 1, "螺母": 2, "搭接面": 3}
-    raw.class_ids = [labels[item["scene"]] for item in detections]
+    detections = [
+        Detection(
+            region=xyxy_region(
+                [round(item["coordinate"][i] * 1000) for i in (0, 1, 4, 5)]
+            ),
+            score=item["accuracy"],
+            class_id=CLASS_NAMES.index(item["scene"]),
+            class_name=item["scene"],
+        )
+        for item in expected["detailList"]
+        if item["coordinate"]
+    ]
+    raw = DetectionResult(detections=detections)
     ctx = SimpleNamespace(raw_result=raw, product_type='', image=np.zeros((1000, 1000, 3), np.uint8), w=1000, h=1000)
-    api = object.__new__(LapSurfJudgeApi)
+    api = object.__new__(LapSurfService)
     api.business_post_process(ctx)
     api.normalize_hook(ctx)
     actual = ctx.result.to_dict()
